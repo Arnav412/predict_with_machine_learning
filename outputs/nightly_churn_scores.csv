@@ -1,0 +1,51 @@
+row_id,prediction,label,churn_probability,model_version,latency_ms
+0,1,Churn,0.9355,random-forest-v1,30.67
+1,0,No Churn,0.0482,random-forest-v1,9.77
+2,0,No Churn,0.0889,random-forest-v1,9.57
+3,0,No Churn,0.0073,random-forest-v1,9.89
+4,0,No Churn,0.0,random-forest-v1,9.52
+5,0,No Churn,0.0005,random-forest-v1,9.55
+6,1,Churn,0.5736,random-forest-v1,9.83
+7,0,No Churn,0.0,random-forest-v1,9.97
+8,0,No Churn,0.3013,random-forest-v1,9.24
+9,1,Churn,0.6592,random-forest-v1,9.37
+10,0,No Churn,0.0,random-forest-v1,9.66
+11,1,Churn,0.7056,random-forest-v1,9.62
+12,0,No Churn,0.1591,random-forest-v1,9.44
+13,0,No Churn,0.1338,random-forest-v1,9.37
+14,1,Churn,0.9579,random-forest-v1,9.71
+15,0,No Churn,0.0761,random-forest-v1,9.7
+16,0,No Churn,0.0172,random-forest-v1,9.93
+17,1,Churn,0.8888,random-forest-v1,9.41
+18,0,No Churn,0.1067,random-forest-v1,9.71
+19,0,No Churn,0.0437,random-forest-v1,9.51
+20,1,Churn,0.8106,random-forest-v1,9.26
+21,0,No Churn,0.0877,random-forest-v1,9.68
+22,1,Churn,0.9415,random-forest-v1,9.82
+23,1,Churn,0.7903,random-forest-v1,9.53
+24,1,Churn,0.9048,random-forest-v1,9.34
+25,0,No Churn,0.0357,random-forest-v1,10.02
+26,0,No Churn,0.004,random-forest-v1,9.91
+27,0,No Churn,0.0641,random-forest-v1,9.92
+28,1,Churn,0.9345,random-forest-v1,9.67
+29,0,No Churn,0.0,random-forest-v1,9.75
+30,0,No Churn,0.0,random-forest-v1,9.28
+31,0,No Churn,0.0322,random-forest-v1,10.1
+32,0,No Churn,0.0,random-forest-v1,9.89
+33,1,Churn,0.6897,random-forest-v1,9.82
+34,0,No Churn,0.0,random-forest-v1,9.22
+35,0,No Churn,0.2961,random-forest-v1,9.61
+36,0,No Churn,0.0569,random-forest-v1,9.74
+37,1,Churn,0.6038,random-forest-v1,9.84
+38,1,Churn,0.7678,random-forest-v1,9.81
+39,0,No Churn,0.0976,random-forest-v1,15.73
+40,1,Churn,0.9869,random-forest-v1,15.18
+41,0,No Churn,0.0,random-forest-v1,11.48
+42,0,No Churn,0.015,random-forest-v1,11.02
+43,0,No Churn,0.0396,random-forest-v1,9.77
+44,0,No Churn,0.0,random-forest-v1,9.58
+45,0,No Churn,0.0253,random-forest-v1,10.0
+46,1,Churn,0.9436,random-forest-v1,9.51
+47,0,No Churn,0.0086,random-forest-v1,9.68
+48,0,No Churn,0.0,random-forest-v1,9.45
+49,0,No Churn,0.0,random-forest-v1,9.82

@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Telecom Customer Churn — Deployment Dashboard</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-2: #273449;
+      --border: #334155;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --danger: #f43f5e;
+      --success: #10b981;
+      --warn: #f59e0b;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 24px;
+    }
+    .container { max-width: 1200px; margin: 0 auto; }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 24px;
+    }
+    h1 { font-size: 1.5rem; font-weight: 700; }
+    .subtitle { color: var(--muted); font-size: 0.9rem; margin-top: 2px; }
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+    }
+    .dot {
+      width: 9px; height: 9px; border-radius: 50%;
+      background: var(--success);
+      box-shadow: 0 0 8px var(--success);
+    }
+    .dot.error { background: var(--danger); box-shadow: 0 0 8px var(--danger); }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 18px;
+    }
+    .kpi-label { color: var(--muted); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.04em; }
+    .kpi-value { font-size: 1.6rem; font-weight: 700; margin-top: 6px; }
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 24px;
+      margin-bottom: 24px;
+    }
+    @media (max-width: 900px) { .main-grid { grid-template-columns: 1fr; } }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+    }
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .card-title { font-size: 1.05rem; font-weight: 600; }
+    .preset-btns { display: flex; gap: 8px; flex-wrap: wrap; }
+    button {
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      font-weight: 500;
+      transition: background 0.15s, border-color 0.15s;
+    }
+    button:hover { border-color: var(--accent); }
+    button.primary {
+      background: var(--accent);
+      color: #0f172a;
+      border-color: var(--accent);
+      font-weight: 600;
+      padding: 10px 18px;
+      font-size: 0.92rem;
+      width: 100%;
+      margin-top: 14px;
+    }
+    button.primary:hover { opacity: 0.92; }
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      gap: 12px;
+    }
+    .field label {
+      display: block;
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    .field input, .field select {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 7px 9px;
+      border-radius: 6px;
+      font-size: 0.85rem;
+    }
+    .result-box {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      min-height: 260px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 24px;
+    }
+    .verdict {
+      font-size: 1.8rem;
+      font-weight: 800;
+      padding: 6px 18px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+    .verdict.churn { background: rgba(244, 63, 94, 0.16); color: var(--danger); border: 1px solid var(--danger); }
+    .verdict.nochurn { background: rgba(16, 185, 129, 0.16); color: var(--success); border: 1px solid var(--success); }
+    .prob-bar-wrap {
+      width: 100%;
+      max-width: 320px;
+      background: var(--surface-2);
+      height: 12px;
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 10px 0 16px;
+    }
+    .prob-bar {
+      height: 100%;
+      background: var(--accent);
+      transition: width 0.3s ease;
+    }
+    .meta-row {
+      display: flex;
+      gap: 18px;
+      font-size: 0.82rem;
+      color: var(--muted);
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+    th, td {
+      text-align: left;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    th { color: var(--muted); font-weight: 600; font-size: 0.78rem; text-transform: uppercase; }
+    .badge {
+      display: inline-block;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+    .badge.churn { background: rgba(244, 63, 94, 0.16); color: var(--danger); }
+    .badge.nochurn { background: rgba(16, 185, 129, 0.16); color: var(--success); }
+    .error-msg { color: var(--danger); font-size: 0.85rem; margin-top: 8px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>Telecom Customer Churn Prediction</h1>
+        <div class="subtitle">Real-Time FastAPI Inference + Nightly Batch Scoring + Live Monitoring</div>
+      </div>
+      <div class="status-pill">
+        <span class="dot" id="healthDot"></span>
+        <span id="healthText">Checking API...</span>
+      </div>
+    </header>
+
+    <section class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-label">Total API Predictions</div>
+        <div class="kpi-value" id="kpiTotal">—</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Avg Latency (ms)</div>
+        <div class="kpi-value" id="kpiAvgLat">—</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">P95 Latency (ms)</div>
+        <div class="kpi-value" id="kpiP95Lat">—</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Predicted Churn Rate</div>
+        <div class="kpi-value" id="kpiChurnRate">—</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Avg Churn Probability</div>
+        <div class="kpi-value" id="kpiAvgProb">—</div>
+      </div>
+    </section>
+
+    <section class="main-grid">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Real-Time Customer Scorer (<code>POST /predict</code>)</div>
+          <div class="preset-btns">
+            <button type="button" onclick="applyPreset('high')">High-Risk Preset</button>
+            <button type="button" onclick="applyPreset('low')">Loyal Preset</button>
+          </div>
+        </div>
+        <form id="predictForm" onsubmit="submitPredict(event)">
+          <div class="form-grid" id="featureInputs"></div>
+          <button type="submit" class="primary">Run Real-Time Prediction</button>
+          <div class="error-msg" id="formError"></div>
+        </form>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Prediction Output</div>
+          <a href="/docs" target="_blank" style="color: var(--accent); font-size: 0.82rem; text-decoration: none;">Open Swagger /docs ↗</a>
+        </div>
+        <div class="result-box" id="resultBox">
+          <div style="color: var(--muted); font-size: 0.9rem;">
+            Select a preset or enter customer features and click <strong>Run Real-Time Prediction</strong>.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-header">
+        <div class="card-title">Nightly Batch Scoring Results (<code>outputs/nightly_churn_scores.csv</code>)</div>
+        <button type="button" onclick="loadDashboard()">Refresh Data</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Row ID</th>
+              <th>Verdict</th>
+              <th>Churn Probability</th>
+              <th>Model Version</th>
+              <th>Latency (ms)</th>
+            </tr>
+          </thead>
+          <tbody id="batchTableBody">
+            <tr><td colspan="5" style="color: var(--muted);">Loading batch results...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const FEATURES = [
+      { name: "SeniorCitizen", step: "1", min: "0", max: "1" },
+      { name: "tenure", step: "1", min: "0" },
+      { name: "MonthlyCharges", step: "0.01", min: "0" },
+      { name: "TotalCharges", step: "0.01", min: "0" },
+      { name: "tenure_years", step: "0.01", min: "0" },
+      { name: "spend_per_month", step: "0.01", min: "0" },
+      { name: "long_contract", step: "1", min: "0", max: "1" },
+      { name: "gender_Female", step: "1", min: "0", max: "1" },
+      { name: "gender_Male", step: "1", min: "0", max: "1" },
+      { name: "Contract_Encoded", step: "1", min: "0", max: "2" },
+      { name: "tenure_standard", step: "0.01" },
+      { name: "tenure_robust", step: "0.01" },
+      { name: "Monthly_standard", step: "0.01" },
+      { name: "Monthly_robust", step: "0.01" },
+      { name: "Total_standard", step: "0.01" },
+      { name: "Total_robust", step: "0.01" }
+    ];
+
+    const PRESETS = {
+      high: {
+        SeniorCitizen: 1, tenure: 2, MonthlyCharges: 98.5, TotalCharges: 197.0,
+        tenure_years: 0.17, spend_per_month: 98.5, long_contract: 0,
+        gender_Female: 1, gender_Male: 0, Contract_Encoded: 0,
+        tenure_standard: -1.4, tenure_robust: -0.9,
+        Monthly_standard: 1.2, Monthly_robust: 0.85,
+        Total_standard: -1.1, Total_robust: -0.7
+      },
+      low: {
+        SeniorCitizen: 0, tenure: 64, MonthlyCharges: 45.0, TotalCharges: 2880.0,
+        tenure_years: 5.33, spend_per_month: 45.0, long_contract: 1,
+        gender_Female: 0, gender_Male: 1, Contract_Encoded: 2,
+        tenure_standard: 1.35, tenure_robust: 0.95,
+        Monthly_standard: -0.75, Monthly_robust: -0.5,
+        Total_standard: 0.65, Total_robust: 0.45
+      }
+    };
+
+    function renderInputs() {
+      const container = document.getElementById("featureInputs");
+      container.innerHTML = FEATURES.map(f => `
+        <div class="field">
+          <label for="f_${f.name}">${f.name}</label>
+          <input id="f_${f.name}" name="${f.name}" type="number" step="${f.step}"
+            ${f.min !== undefined ? `min="${f.min}"` : ""}
+            ${f.max !== undefined ? `max="${f.max}"` : ""} required />
+        </div>
+      `).join("");
+      applyPreset("high");
+    }
+
+    function applyPreset(key) {
+      const data = PRESETS[key];
+      for (const [k, v] of Object.entries(data)) {
+        const el = document.getElementById(`f_${k}`);
+        if (el) el.value = v;
+      }
+    }
+
+    async function submitPredict(e) {
+      e.preventDefault();
+      document.getElementById("formError").textContent = "";
+      const payload = {};
+      for (const f of FEATURES) {
+        const val = Number(document.getElementById(`f_${f.name}`).value);
+        payload[f.name] = f.step === "1" ? parseInt(val, 10) : val;
+      }
+
+      try {
+        const res = await fetch("/predict", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          throw new Error(data.detail ? JSON.stringify(data.detail) : "Prediction failed");
+        }
+        const isChurn = data.prediction === 1;
+        const pct = (data.churn_probability * 100).toFixed(1);
+        document.getElementById("resultBox").innerHTML = `
+          <div class="verdict ${isChurn ? "churn" : "nochurn"}">${data.label}</div>
+          <div style="font-size: 1.05rem; font-weight: 600;">Churn Probability: ${pct}%</div>
+          <div class="prob-bar-wrap">
+            <div class="prob-bar" style="width: ${pct}%; background: ${isChurn ? "var(--danger)" : "var(--success)"}"></div>
+          </div>
+          <div class="meta-row">
+            <span>Prediction: <strong>${data.prediction}</strong></span>
+            <span>Model: <strong>${data.model_version}</strong></span>
+            <span>Latency: <strong>${data.latency_ms} ms</strong></span>
+          </div>
+        `;
+        loadMonitoring();
+      } catch (err) {
+        document.getElementById("formError").textContent = err.message;
+      }
+    }
+
+    async function loadHealth() {
+      try {
+        const res = await fetch("/health");
+        const data = await res.json();
+        document.getElementById("healthDot").className = "dot";
+        document.getElementById("healthText").textContent = `${data.status} • ${data.model_version}`;
+      } catch {
+        document.getElementById("healthDot").className = "dot error";
+        document.getElementById("healthText").textContent = "API Offline";
+      }
+    }
+
+    async function loadMonitoring() {
+      try {
+        const res = await fetch("/api/monitoring");
+        const d = await res.json();
+        if (d.total_predictions === 0) return;
+        document.getElementById("kpiTotal").textContent = d.total_predictions;
+        document.getElementById("kpiAvgLat").textContent = d.avg_latency_ms;
+        document.getElementById("kpiP95Lat").textContent = d.p95_latency_ms;
+        document.getElementById("kpiChurnRate").textContent = `${(d.predicted_churn_rate * 100).toFixed(1)}%`;
+        document.getElementById("kpiAvgProb").textContent = `${(d.avg_churn_probability * 100).toFixed(1)}%`;
+      } catch {}
+    }
+
+    async function loadBatch() {
+      try {
+        const res = await fetch("/api/batch-results");
+        const d = await res.json();
+        const tbody = document.getElementById("batchTableBody");
+        if (!d.rows || d.rows.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="5" style="color: var(--muted);">No batch scores yet. Run <code>python batch_score.py</code>.</td></tr>`;
+          return;
+        }
+        tbody.innerHTML = d.rows.map(r => `
+          <tr>
+            <td>#${r.row_id}</td>
+            <td><span class="badge ${r.prediction === 1 ? "churn" : "nochurn"}">${r.label}</span></td>
+            <td>${(r.churn_probability * 100).toFixed(2)}%</td>
+            <td>${r.model_version}</td>
+            <td>${r.latency_ms}</td>
+          </tr>
+        `).join("");
+      } catch {}
+    }
+
+    function loadDashboard() {
+      loadHealth();
+      loadMonitoring();
+      loadBatch();
+    }
+
+    renderInputs();
+    loadDashboard();
+  </script>
+</body>
+</html>
